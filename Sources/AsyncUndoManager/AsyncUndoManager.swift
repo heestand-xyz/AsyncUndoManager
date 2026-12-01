@@ -164,14 +164,20 @@ extension AsyncUndoManager {
 
     /// A failed attempt keeps its entry for retry. It must leave the graph unchanged
     /// and must not register an inverse before returning false.
+    ///
+    /// Adjacent entries with the same `groupID` undo and redo together, even when they
+    /// are registered at different times. An open undo grouping takes precedence.
     public func registerUndoAttempt(
         named name: String? = nil,
+        groupID: UUID? = nil,
         _ action: @escaping @Sendable () async -> Bool
     ) async {
         guard isUndoRegistrationEnabled else { return }
         let `do` = AsyncDo(
             id: UUID(),
-            groupMetadata: currentGroupMetadata,
+            groupMetadata: currentGroupMetadata ?? groupID.map { groupID in
+                AsyncDoGroupMetadata(id: groupID, name: name, object: nil)
+            },
             name: name,
             action: action
         )

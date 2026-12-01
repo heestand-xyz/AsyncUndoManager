@@ -68,5 +68,9 @@ func groupedExample() async {
 `false` only when the attempted inverse left the graph unchanged and registered no
 new inverse. The same entry remains available for retry, and undo-all/redo-all stop
 at that entry. Return `true` after completing the change and registering its inverse.
+Pass a `groupID` to undo and redo adjacent entries together when they can't be registered
+inside one grouping, such as gestures that overlap in time. Entries separated by another
+entry stay separate, and an open undo grouping takes precedence over the ID.
+
 The existing `registerUndo` API retains its unconditional-success behavior. Grouping
 does not roll back earlier successful members when a later member fails.
